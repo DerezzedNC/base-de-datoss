@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Métodos de Pago - Reparadora Fercho</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="material-icons" style="font-size: 1.5rem; margin-right: 8px;">business</span>
+                Reparadora Fercho
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html"><span class="material-icons">dashboard</span> Inicio</a></li>
+                <li><a href="cliente.html"><span class="material-icons">people</span> Clientes</a></li>
+                <li><a href="pedido.html"><span class="material-icons">receipt</span> Pedidos</a></li>
+                <li><a href="material.html"><span class="material-icons">build</span> Materiales</a></li>
+                <li><a href="metodo-pago.html"><span class="material-icons">payment</span> Métodos de Pago</a></li>
+                <li><a href="sucursal.html"><span class="material-icons">store</span> Sucursales</a></li>
+                <li><a href="horario.html"><span class="material-icons">schedule</span> Horarios</a></li>
+                <li><a href="cobro.html"><span class="material-icons">attach_money</span> Cobros</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido principal -->
+    <div class="container">
+        <div class="d-flex justify-between align-center mb-6">
+            <div>
+                <h1>Gestión de Métodos de Pago</h1>
+                <p class="card-subtitle">Administra las formas de pago disponibles</p>
+            </div>
+            <button class="btn btn-primary btn-lg" onclick="openModal()">
+                <span class="material-icons">add</span>
+                Agregar Método
+            </button>
+        </div>
+
+        <!-- Tabla de métodos de pago -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title"><span class="material-icons">payment</span> Lista de Métodos de Pago</h3>
+                    <p class="card-subtitle" id="metodosCount">Cargando métodos...</p>
+                </div>
+                <button class="btn btn-secondary" onclick="loadMetodosPago()">
+                    <span>🔄</span>
+                    Actualizar
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table" id="metodosTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tipo de Pago</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="metodosTableBody">
+                        <tr>
+                            <td colspan="3" class="text-center p-6" style="color: #64748b;">
+                                <div class="spinner"></div>
+                                <div class="mt-2">Cargando métodos...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar método de pago -->
+    <div id="metodoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">➕ Agregar Método de Pago</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="metodoForm" onsubmit="saveMetodo(event)">
+                    <input type="hidden" id="metodoId" value="">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="tipoPago">Tipo de Pago *</label>
+                        <select class="form-control" id="tipoPago" required>
+                            <option value="">Seleccione un tipo</option>
+                            <option value="Tarjeta">Tarjeta</option>
+                            <option value="Transferencia">Transferencia</option>
+                            <option value="Efectivo">Efectivo</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button type="submit" form="metodoForm" class="btn btn-primary">
+                    <span id="saveButtonText">Guardar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        let metodosPago = [];
+        let editingId = null;
+
+        // Función para mostrar alertas
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Función para abrir modal
+        function openModal(id = null) {
+            const modal = document.getElementById('metodoModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const saveButtonText = document.getElementById('saveButtonText');
+            const form = document.getElementById('metodoForm');
+            
+            if (id) {
+                // Modo edición
+                editingId = id;
+                modalTitle.textContent = '✏️ Editar Método de Pago';
+                saveButtonText.textContent = 'Actualizar';
+                
+                const metodo = metodosPago.find(m => m.idMetodoPago == id);
+                if (metodo) {
+                    document.getElementById('metodoId').value = metodo.idMetodoPago;
+                    document.getElementById('tipoPago').value = metodo.tipoPago;
+                }
+            } else {
+                // Modo agregar
+                editingId = null;
+                modalTitle.textContent = '➕ Agregar Método de Pago';
+                saveButtonText.textContent = 'Guardar';
+                form.reset();
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // Función para cerrar modal
+        function closeModal() {
+            const modal = document.getElementById('metodoModal');
+            modal.style.display = 'none';
+            editingId = null;
+        }
+
+        // Función para guardar método de pago
+        async function saveMetodo(event) {
+            event.preventDefault();
+            
+            const formData = {
+                tipoPago: document.getElementById('tipoPago').value
+            };
+
+            // Validaciones
+            if (!formData.tipoPago) {
+                showAlert('Por favor, seleccione un tipo de pago', 'error');
+                return;
+            }
+
+            const tiposValidos = ['Tarjeta', 'Transferencia', 'Efectivo'];
+            if (!tiposValidos.includes(formData.tipoPago)) {
+                showAlert('Tipo de pago no válido', 'error');
+                return;
+            }
+
+            try {
+                const url = editingId ? `/api/metodos-pago/${editingId}` : '/api/metodos-pago';
+                const method = editingId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    closeModal();
+                    loadMetodosPago();
+                } else {
+                    showAlert(result.message || 'Error al guardar el método de pago', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para eliminar método de pago
+        async function deleteMetodo(id) {
+            if (!confirm('¿Está seguro de que desea eliminar este método de pago?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/metodos-pago/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Método de pago eliminado exitosamente', 'success');
+                    loadMetodosPago();
+                } else {
+                    showAlert(result.message || 'Error al eliminar el método de pago', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para cargar métodos de pago
+        async function loadMetodosPago() {
+            try {
+                const response = await fetch('/api/metodos-pago');
+                const metodosData = await response.json();
+                metodosPago = metodosData.data || metodosData || [];
+                displayMetodosPago(metodosPago);
+            } catch (error) {
+                console.error('Error cargando métodos de pago:', error);
+                showAlert('Error al cargar los métodos de pago', 'error');
+            }
+        }
+
+        // Función para mostrar métodos de pago
+        function displayMetodosPago(metodosToShow) {
+            const tbody = document.getElementById('metodosTableBody');
+            const countElement = document.getElementById('metodosCount');
+            
+            countElement.textContent = `${metodosToShow.length} método${metodosToShow.length !== 1 ? 's' : ''} encontrado${metodosToShow.length !== 1 ? 's' : ''}`;
+            
+            if (metodosToShow.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="text-center p-6" style="color: #64748b;">
+                            No hay métodos de pago registrados
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            metodosToShow.forEach(metodo => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${metodo.idMetodoPago}</td>
+                    <td>
+                        <span class="badge badge-${getBadgeColor(metodo.tipoPago)}">
+                            ${metodo.tipoPago}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="openModal(${metodo.idMetodoPago})">
+                            <span class="material-icons">edit</span>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteMetodo(${metodo.idMetodoPago})">
+                            <span class="material-icons">delete</span>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Función para obtener color de badge
+        function getBadgeColor(value) {
+            const colors = {
+                'Tarjeta': 'primary',
+                'Transferencia': 'success',
+                'Efectivo': 'warning'
+            };
+            return colors[value] || 'default';
+        }
+
+        // Cargar datos al iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadMetodosPago();
+        });
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('metodoModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html> 

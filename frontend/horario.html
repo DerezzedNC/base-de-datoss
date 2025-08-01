@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Horarios - Reparadora Fercho</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="material-icons" style="font-size: 1.5rem; margin-right: 8px;">business</span>
+                Reparadora Fercho
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html"><span class="material-icons">dashboard</span> Inicio</a></li>
+                <li><a href="cliente.html"><span class="material-icons">people</span> Clientes</a></li>
+                <li><a href="pedido.html"><span class="material-icons">receipt</span> Pedidos</a></li>
+                <li><a href="material.html"><span class="material-icons">build</span> Materiales</a></li>
+                <li><a href="metodo-pago.html"><span class="material-icons">payment</span> Métodos de Pago</a></li>
+                <li><a href="sucursal.html"><span class="material-icons">store</span> Sucursales</a></li>
+                <li><a href="horario.html"><span class="material-icons">schedule</span> Horarios</a></li>
+                <li><a href="cobro.html"><span class="material-icons">attach_money</span> Cobros</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido principal -->
+    <div class="container">
+        <div class="d-flex justify-between align-center mb-6">
+            <div>
+                <h1>Gestión de Horarios</h1>
+                <p class="card-subtitle">Administra los horarios de trabajo de las sucursales</p>
+            </div>
+            <button class="btn btn-primary btn-lg" onclick="openModal()">
+                <span class="material-icons">add</span>
+                Agregar Horario
+            </button>
+        </div>
+
+        <!-- Tabla de horarios -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title"><span class="material-icons">schedule</span> Lista de Horarios</h3>
+                    <p class="card-subtitle" id="horariosCount">Cargando horarios...</p>
+                </div>
+                <button class="btn btn-secondary" onclick="loadHorarios()">
+                    <span>🔄</span>
+                    Actualizar
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table" id="horariosTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Hora Entrada</th>
+                            <th>Hora Salida</th>
+                            <th>Días Trabajo</th>
+                            <th>Sucursal</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="horariosTableBody">
+                        <tr>
+                            <td colspan="6" class="text-center p-6" style="color: #64748b;">
+                                <div class="spinner"></div>
+                                <div class="mt-2">Cargando horarios...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar horario -->
+    <div id="horarioModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">➕ Agregar Horario</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="horarioForm" onsubmit="saveHorario(event)">
+                    <input type="hidden" id="horarioId" value="">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="horaEntrada">Hora de Entrada *</label>
+                        <input type="time" class="form-control" id="horaEntrada" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="horaSalida">Hora de Salida *</label>
+                        <input type="time" class="form-control" id="horaSalida" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="diasTrabajo">Días de Trabajo *</label>
+                        <input type="text" class="form-control" id="diasTrabajo" required maxlength="100" 
+                               placeholder="Ej: Lunes a Viernes">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="idSucursal">Sucursal *</label>
+                        <select class="form-control" id="idSucursal" required>
+                            <option value="">Seleccione una sucursal</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button type="submit" form="horarioForm" class="btn btn-primary">
+                    <span id="saveButtonText">Guardar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        let horarios = [];
+        let sucursales = [];
+        let editingId = null;
+
+        // Función para mostrar alertas
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Función para formatear hora
+        function formatTime(timeString) {
+            if (!timeString) return 'N/A';
+            const time = new Date(`2000-01-01T${timeString}`);
+            return time.toLocaleTimeString('es-MX', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            });
+        }
+
+        // Función para abrir modal
+        function openModal(id = null) {
+            const modal = document.getElementById('horarioModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const saveButtonText = document.getElementById('saveButtonText');
+            const form = document.getElementById('horarioForm');
+            
+            if (id) {
+                // Modo edición
+                editingId = id;
+                modalTitle.textContent = '✏️ Editar Horario';
+                saveButtonText.textContent = 'Actualizar';
+                
+                const horario = horarios.find(h => h.idHorario == id);
+                if (horario) {
+                    document.getElementById('horarioId').value = horario.idHorario;
+                    // Convertir formato HH:MM:SS a HH:MM para el input time
+                    document.getElementById('horaEntrada').value = horario.horaEntrada ? horario.horaEntrada.substring(0, 5) : '';
+                    document.getElementById('horaSalida').value = horario.horaSalida ? horario.horaSalida.substring(0, 5) : '';
+                    document.getElementById('diasTrabajo').value = horario.diasTrabajo;
+                    document.getElementById('idSucursal').value = horario.idSucursal;
+                }
+            } else {
+                // Modo agregar
+                editingId = null;
+                modalTitle.textContent = '➕ Agregar Horario';
+                saveButtonText.textContent = 'Guardar';
+                form.reset();
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // Función para cerrar modal
+        function closeModal() {
+            const modal = document.getElementById('horarioModal');
+            modal.style.display = 'none';
+            editingId = null;
+        }
+
+        // Función para cargar sucursales
+        async function loadSucursales() {
+            try {
+                const response = await fetch('/api/sucursales');
+                const sucursalesData = await response.json();
+                sucursales = sucursalesData.data || sucursalesData || [];
+
+                // Llenar select de sucursales
+                const sucursalSelect = document.getElementById('idSucursal');
+                sucursalSelect.innerHTML = '<option value="">Seleccione una sucursal</option>';
+                sucursales.forEach(sucursal => {
+                    const option = document.createElement('option');
+                    option.value = sucursal.idSucursal;
+                    option.textContent = sucursal.direccion;
+                    sucursalSelect.appendChild(option);
+                });
+
+            } catch (error) {
+                console.error('Error cargando sucursales:', error);
+                showAlert('Error al cargar las sucursales', 'error');
+            }
+        }
+
+        // Función para guardar horario
+        async function saveHorario(event) {
+            event.preventDefault();
+            
+            const horaEntrada = document.getElementById('horaEntrada').value;
+            const horaSalida = document.getElementById('horaSalida').value;
+            
+            const formData = {
+                horaEntrada: horaEntrada + ':00', // Agregar segundos para formato HH:MM:SS
+                horaSalida: horaSalida + ':00', // Agregar segundos para formato HH:MM:SS
+                diasTrabajo: document.getElementById('diasTrabajo').value.trim(),
+                idSucursal: parseInt(document.getElementById('idSucursal').value)
+            };
+
+            // Validaciones
+            if (!formData.horaEntrada || !formData.horaSalida || !formData.diasTrabajo || !formData.idSucursal) {
+                showAlert('Por favor, complete todos los campos', 'error');
+                return;
+            }
+
+            if (formData.diasTrabajo.length > 100) {
+                showAlert('Los días de trabajo no pueden exceder 100 caracteres', 'error');
+                return;
+            }
+
+            // Validar que la hora de salida sea después de la hora de entrada
+            if (horaEntrada >= horaSalida) {
+                showAlert('La hora de salida debe ser después de la hora de entrada', 'error');
+                return;
+            }
+
+            try {
+                const url = editingId ? `/api/horarios/${editingId}` : '/api/horarios';
+                const method = editingId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    closeModal();
+                    loadHorarios();
+                } else {
+                    showAlert(result.message || 'Error al guardar el horario', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para eliminar horario
+        async function deleteHorario(id) {
+            if (!confirm('¿Está seguro de que desea eliminar este horario?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/horarios/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Horario eliminado exitosamente', 'success');
+                    loadHorarios();
+                } else {
+                    showAlert(result.message || 'Error al eliminar el horario', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para cargar horarios
+        async function loadHorarios() {
+            try {
+                const response = await fetch('/api/horarios');
+                const horariosData = await response.json();
+                horarios = horariosData.data || horariosData || [];
+                displayHorarios(horarios);
+            } catch (error) {
+                console.error('Error cargando horarios:', error);
+                showAlert('Error al cargar los horarios', 'error');
+            }
+        }
+
+        // Función para mostrar horarios
+        function displayHorarios(horariosToShow) {
+            const tbody = document.getElementById('horariosTableBody');
+            const countElement = document.getElementById('horariosCount');
+            
+            countElement.textContent = `${horariosToShow.length} horario${horariosToShow.length !== 1 ? 's' : ''} encontrado${horariosToShow.length !== 1 ? 's' : ''}`;
+            
+            if (horariosToShow.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center p-6" style="color: #64748b;">
+                            No hay horarios registrados
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            horariosToShow.forEach(horario => {
+                const sucursal = sucursales.find(s => s.idSucursal === horario.idSucursal);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${horario.idHorario}</td>
+                    <td>${formatTime(horario.horaEntrada)}</td>
+                    <td>${formatTime(horario.horaSalida)}</td>
+                    <td>${horario.diasTrabajo}</td>
+                    <td>${sucursal ? sucursal.direccion : 'N/A'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="openModal(${horario.idHorario})">
+                            <span class="material-icons">edit</span>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteHorario(${horario.idHorario})">
+                            <span class="material-icons">delete</span>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Cargar datos al iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSucursales();
+            loadHorarios();
+        });
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('horarioModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html> 

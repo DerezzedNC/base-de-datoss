@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Pedidos - Reparadora Fercho</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="material-icons" style="font-size: 1.5rem; margin-right: 8px;">business</span>
+                Reparadora Fercho
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html"><span class="material-icons">dashboard</span> Inicio</a></li>
+                <li><a href="cliente.html"><span class="material-icons">people</span> Clientes</a></li>
+                <li><a href="pedido.html"><span class="material-icons">receipt</span> Pedidos</a></li>
+                <li><a href="material.html"><span class="material-icons">build</span> Materiales</a></li>
+                <li><a href="metodo-pago.html"><span class="material-icons">payment</span> Métodos de Pago</a></li>
+                <li><a href="sucursal.html"><span class="material-icons">store</span> Sucursales</a></li>
+                <li><a href="horario.html"><span class="material-icons">schedule</span> Horarios</a></li>
+                <li><a href="cobro.html"><span class="material-icons">attach_money</span> Cobros</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido principal -->
+    <div class="container">
+        <div class="d-flex justify-between align-center mb-6">
+            <div>
+                <h1>Gestión de Pedidos</h1>
+                <p class="card-subtitle">Administra todos los pedidos de la zapatería</p>
+            </div>
+            <button class="btn btn-primary btn-lg" onclick="openModal()">
+                <span class="material-icons">add</span>
+                Agregar Pedido
+            </button>
+        </div>
+
+        <!-- Formulario de búsqueda -->
+        <div class="search-container">
+            <form class="search-form" onsubmit="filterPedidos(event)">
+                <div class="search-row">
+                    <div class="search-group">
+                        <label class="form-label">Cliente:</label>
+                        <input type="text" class="form-control" id="filterCliente" placeholder="Buscar por cliente">
+                    </div>
+                    <div class="search-group">
+                        <label class="form-label">Tipo de calzado:</label>
+                        <select class="form-control" id="filterTipoCalzado">
+                            <option value="">Todos los tipos</option>
+                            <option value="Chancletas">Chancletas</option>
+                            <option value="Tenis">Tenis</option>
+                            <option value="Botas">Botas</option>
+                            <option value="Tacones">Tacones</option>
+                        </select>
+                    </div>
+                    <div class="search-group">
+                        <label class="form-label">Tipo de servicio:</label>
+                        <select class="form-control" id="filterTipoServicio">
+                            <option value="">Todos los servicios</option>
+                            <option value="Reparación Total">Reparación Total</option>
+                            <option value="Cambio de Suela">Cambio de Suela</option>
+                            <option value="Cambio de Color">Cambio de Color</option>
+                        </select>
+                    </div>
+                    <div class="search-group">
+                        <button type="submit" class="btn btn-secondary">
+                            <span class="material-icons">search</span>
+                            Buscar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabla de pedidos -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title"><span class="material-icons">receipt</span> Lista de Pedidos</h3>
+                    <p class="card-subtitle" id="pedidosCount">Cargando pedidos...</p>
+                </div>
+                <button class="btn btn-secondary" onclick="loadPedidos()">
+                    <span>🔄</span>
+                    Actualizar
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table" id="pedidosTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Tipo Calzado</th>
+                            <th>Tipo Servicio</th>
+                            <th>Costo</th>
+                            <th>Método Pago</th>
+                            <th>Sucursal</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pedidosTableBody">
+                        <tr>
+                            <td colspan="9" class="text-center p-6" style="color: #64748b;">
+                                <div class="spinner"></div>
+                                <div class="mt-2">Cargando pedidos...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar pedido -->
+    <div id="pedidoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">➕ Agregar Pedido</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="pedidoForm" onsubmit="savePedido(event)">
+                    <input type="hidden" id="pedidoId" value="">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="costoCalzado">Costo del Calzado *</label>
+                        <input type="number" class="form-control" id="costoCalzado" required min="0" step="0.01" placeholder="0.00">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="tipoCalzado">Tipo de Calzado *</label>
+                        <select class="form-control" id="tipoCalzado" required>
+                            <option value="">Seleccione un tipo</option>
+                            <option value="Chancletas">Chancletas</option>
+                            <option value="Tenis">Tenis</option>
+                            <option value="Botas">Botas</option>
+                            <option value="Tacones">Tacones</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="tipoServicio">Tipo de Servicio *</label>
+                        <select class="form-control" id="tipoServicio" required>
+                            <option value="">Seleccione un servicio</option>
+                            <option value="Reparación Total">Reparación Total</option>
+                            <option value="Cambio de Suela">Cambio de Suela</option>
+                            <option value="Cambio de Color">Cambio de Color</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="idCliente">Cliente *</label>
+                        <select class="form-control" id="idCliente" required>
+                            <option value="">Seleccione un cliente</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="idMetodoPago">Método de Pago *</label>
+                        <select class="form-control" id="idMetodoPago" required>
+                            <option value="">Seleccione un método</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="idSucursal">Sucursal *</label>
+                        <select class="form-control" id="idSucursal" required>
+                            <option value="">Seleccione una sucursal</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button type="submit" form="pedidoForm" class="btn btn-primary">
+                    <span id="saveButtonText">Guardar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        let pedidos = [];
+        let clientes = [];
+        let metodosPago = [];
+        let sucursales = [];
+        let editingId = null;
+
+        // Función para mostrar alertas
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Función para formatear moneda
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-MX', {
+                style: 'currency',
+                currency: 'MXN'
+            }).format(amount);
+        }
+
+        // Función para formatear fecha
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-MX', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        // Función para abrir modal
+        function openModal(id = null) {
+            const modal = document.getElementById('pedidoModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const saveButtonText = document.getElementById('saveButtonText');
+            const form = document.getElementById('pedidoForm');
+            
+            if (id) {
+                // Modo edición
+                editingId = id;
+                modalTitle.textContent = '✏️ Editar Pedido';
+                saveButtonText.textContent = 'Actualizar';
+                
+                const pedido = pedidos.find(p => p.idPedido == id);
+                if (pedido) {
+                    document.getElementById('pedidoId').value = pedido.idPedido;
+                    document.getElementById('costoCalzado').value = pedido.costoCalzado;
+                    document.getElementById('tipoCalzado').value = pedido.tipoCalzado;
+                    document.getElementById('tipoServicio').value = pedido.tipoServicio;
+                    document.getElementById('idCliente').value = pedido.idCliente;
+                    document.getElementById('idMetodoPago').value = pedido.idMetodoPago;
+                    document.getElementById('idSucursal').value = pedido.idSucursal;
+                }
+            } else {
+                // Modo agregar
+                editingId = null;
+                modalTitle.textContent = '➕ Agregar Pedido';
+                saveButtonText.textContent = 'Guardar';
+                form.reset();
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // Función para cerrar modal
+        function closeModal() {
+            const modal = document.getElementById('pedidoModal');
+            modal.style.display = 'none';
+            editingId = null;
+        }
+
+        // Función para cargar datos relacionados
+        async function loadRelatedData() {
+            try {
+                const [clientesRes, metodosRes, sucursalesRes] = await Promise.all([
+                    fetch('/api/clientes'),
+                    fetch('/api/metodos-pago'),
+                    fetch('/api/sucursales')
+                ]);
+
+                const clientesData = await clientesRes.json();
+                const metodosData = await metodosRes.json();
+                const sucursalesData = await sucursalesRes.json();
+
+                clientes = clientesData.data || clientesData || [];
+                metodosPago = metodosData.data || metodosData || [];
+                sucursales = sucursalesData.data || sucursalesData || [];
+
+                // Llenar select de clientes
+                const clienteSelect = document.getElementById('idCliente');
+                clienteSelect.innerHTML = '<option value="">Seleccione un cliente</option>';
+                clientes.forEach(cliente => {
+                    const option = document.createElement('option');
+                    option.value = cliente.idCliente;
+                    option.textContent = `${cliente.nombre} ${cliente.apellido}`;
+                    clienteSelect.appendChild(option);
+                });
+
+                // Llenar select de métodos de pago
+                const metodoSelect = document.getElementById('idMetodoPago');
+                metodoSelect.innerHTML = '<option value="">Seleccione un método</option>';
+                metodosPago.forEach(metodo => {
+                    const option = document.createElement('option');
+                    option.value = metodo.idMetodoPago;
+                    option.textContent = metodo.tipoPago;
+                    metodoSelect.appendChild(option);
+                });
+
+                // Llenar select de sucursales
+                const sucursalSelect = document.getElementById('idSucursal');
+                sucursalSelect.innerHTML = '<option value="">Seleccione una sucursal</option>';
+                sucursales.forEach(sucursal => {
+                    const option = document.createElement('option');
+                    option.value = sucursal.idSucursal;
+                    option.textContent = sucursal.direccion;
+                    sucursalSelect.appendChild(option);
+                });
+
+            } catch (error) {
+                console.error('Error cargando datos relacionados:', error);
+                showAlert('Error al cargar datos relacionados', 'error');
+            }
+        }
+
+        // Función para guardar pedido
+        async function savePedido(event) {
+            event.preventDefault();
+            
+            const formData = {
+                costoCalzado: parseFloat(document.getElementById('costoCalzado').value),
+                tipoCalzado: document.getElementById('tipoCalzado').value,
+                tipoServicio: document.getElementById('tipoServicio').value,
+                idCliente: parseInt(document.getElementById('idCliente').value),
+                idMetodoPago: parseInt(document.getElementById('idMetodoPago').value),
+                idSucursal: parseInt(document.getElementById('idSucursal').value)
+            };
+
+            // Validaciones
+            if (!formData.costoCalzado || formData.costoCalzado <= 0 || !formData.tipoCalzado || 
+                !formData.tipoServicio || !formData.idCliente || !formData.idMetodoPago || !formData.idSucursal) {
+                showAlert('Por favor, complete todos los campos correctamente', 'error');
+                return;
+            }
+
+            try {
+                const url = editingId ? `/api/pedidos/${editingId}` : '/api/pedidos';
+                const method = editingId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    closeModal();
+                    loadPedidos();
+                } else {
+                    showAlert(result.message || 'Error al guardar el pedido', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para eliminar pedido
+        async function deletePedido(id) {
+            if (!confirm('¿Está seguro de que desea eliminar este pedido?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/pedidos/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Pedido eliminado exitosamente', 'success');
+                    loadPedidos();
+                } else {
+                    showAlert(result.message || 'Error al eliminar el pedido', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para cargar pedidos
+        async function loadPedidos() {
+            try {
+                const response = await fetch('/api/pedidos');
+                const pedidosData = await response.json();
+                pedidos = pedidosData.data || pedidosData || [];
+                displayPedidos(pedidos);
+            } catch (error) {
+                console.error('Error cargando pedidos:', error);
+                showAlert('Error al cargar los pedidos', 'error');
+            }
+        }
+
+        // Función para mostrar pedidos
+        function displayPedidos(pedidosToShow) {
+            const tbody = document.getElementById('pedidosTableBody');
+            const countElement = document.getElementById('pedidosCount');
+            
+            countElement.textContent = `${pedidosToShow.length} pedido${pedidosToShow.length !== 1 ? 's' : ''} encontrado${pedidosToShow.length !== 1 ? 's' : ''}`;
+            
+            if (pedidosToShow.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="text-center p-6" style="color: #64748b;">
+                            No hay pedidos registrados
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            pedidosToShow.forEach(pedido => {
+                const cliente = clientes.find(c => c.idCliente === pedido.idCliente);
+                const metodoPago = metodosPago.find(m => m.idMetodoPago === pedido.idMetodoPago);
+                const sucursal = sucursales.find(s => s.idSucursal === pedido.idSucursal);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${pedido.idPedido}</td>
+                    <td>${cliente ? `${cliente.nombre} ${cliente.apellido}` : 'N/A'}</td>
+                    <td>
+                        <span class="badge badge-${getBadgeColor(pedido.tipoCalzado)}">
+                            ${pedido.tipoCalzado}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge badge-${getBadgeColor(pedido.tipoServicio)}">
+                            ${pedido.tipoServicio}
+                        </span>
+                    </td>
+                    <td>${formatCurrency(pedido.costoCalzado)}</td>
+                    <td>${metodoPago ? metodoPago.tipoPago : 'N/A'}</td>
+                    <td>${sucursal ? sucursal.direccion : 'N/A'}</td>
+                    <td>${formatDate(pedido.fechaPedido)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="openModal(${pedido.idPedido})">
+                            <span class="material-icons">edit</span>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deletePedido(${pedido.idPedido})">
+                            <span class="material-icons">delete</span>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Función para obtener color de badge
+        function getBadgeColor(value) {
+            const colors = {
+                'Chancletas': 'info',
+                'Tenis': 'success',
+                'Botas': 'warning',
+                'Tacones': 'danger',
+                'Reparación Total': 'primary',
+                'Cambio de Suela': 'secondary',
+                'Cambio de Color': 'info'
+            };
+            return colors[value] || 'default';
+        }
+
+        // Función para filtrar pedidos
+        function filterPedidos(event) {
+            event.preventDefault();
+            
+            const cliente = document.getElementById('filterCliente').value.toLowerCase();
+            const tipoCalzado = document.getElementById('filterTipoCalzado').value;
+            const tipoServicio = document.getElementById('filterTipoServicio').value;
+
+            const filteredPedidos = pedidos.filter(pedido => {
+                const clientePedido = clientes.find(c => c.idCliente === pedido.idCliente);
+                const nombreCliente = clientePedido ? `${clientePedido.nombre} ${clientePedido.apellido}`.toLowerCase() : '';
+                
+                const matchCliente = !cliente || nombreCliente.includes(cliente);
+                const matchTipoCalzado = !tipoCalzado || pedido.tipoCalzado === tipoCalzado;
+                const matchTipoServicio = !tipoServicio || pedido.tipoServicio === tipoServicio;
+                
+                return matchCliente && matchTipoCalzado && matchTipoServicio;
+            });
+
+            displayPedidos(filteredPedidos);
+        }
+
+        // Cargar datos al iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRelatedData();
+            loadPedidos();
+        });
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('pedidoModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html> 

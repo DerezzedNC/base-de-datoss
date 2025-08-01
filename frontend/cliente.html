@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Clientes - Reparadora Fercho</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="material-icons" style="font-size: 1.5rem; margin-right: 8px;">business</span>
+                Reparadora Fercho
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html"><span class="material-icons">dashboard</span> Inicio</a></li>
+                <li><a href="cliente.html" class="active"><span class="material-icons">people</span> Clientes</a></li>
+                <li><a href="pedido.html"><span class="material-icons">receipt</span> Pedidos</a></li>
+                <li><a href="material.html"><span class="material-icons">build</span> Materiales</a></li>
+                <li><a href="metodo-pago.html"><span class="material-icons">payment</span> Métodos de Pago</a></li>
+                <li><a href="sucursal.html"><span class="material-icons">store</span> Sucursales</a></li>
+                <li><a href="horario.html"><span class="material-icons">schedule</span> Horarios</a></li>
+                <li><a href="cobro.html"><span class="material-icons">attach_money</span> Cobros</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido principal -->
+    <div class="container">
+        <!-- Título y botón agregar -->
+        <div class="d-flex justify-between align-center mb-6">
+            <div>
+                <h1>Gestión de Clientes</h1>
+                <p class="card-subtitle">Administra la información de todos los clientes registrados</p>
+            </div>
+            <button class="btn btn-primary btn-lg" onclick="openModal()">
+                <span class="material-icons">person_add</span>
+                Agregar Cliente
+            </button>
+        </div>
+
+        <!-- Búsqueda y filtros -->
+        <div class="search-container">
+            <form class="search-form" onsubmit="filterClientes(event)">
+                <div class="search-group">
+                    <label class="form-label">Buscar por nombre</label>
+                    <input type="text" class="form-control" id="searchNombre" placeholder="Nombre del cliente...">
+                </div>
+                <div class="search-group">
+                    <label class="form-label">Tipo de servicio</label>
+                    <select class="form-control" id="filterServicio">
+                        <option value="">Todos los servicios</option>
+                        <option value="Reparación Total">Reparación Total</option>
+                        <option value="Cambio de Suela">Cambio de Suela</option>
+                        <option value="Cambio de Color">Cambio de Color</option>
+                    </select>
+                </div>
+                <div class="search-group">
+                    <label class="form-label">Tipo de zapato</label>
+                    <select class="form-control" id="filterZapato">
+                        <option value="">Todos los tipos</option>
+                        <option value="Chancletas">Chancletas</option>
+                        <option value="Tenis">Tenis</option>
+                        <option value="Botas">Botas</option>
+                        <option value="Tacones">Tacones</option>
+                    </select>
+                </div>
+                <div class="search-group">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="material-icons">search</span>
+                        Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabla de clientes -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title"><span class="material-icons">people</span> Lista de Clientes</h3>
+                    <p class="card-subtitle" id="clientesCount">Cargando clientes...</p>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Apellido</th>
+                            <th>Teléfono</th>
+                            <th>Tipo Servicio</th>
+                            <th>Tipo Zapato</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clientesTableBody">
+                        <tr>
+                            <td colspan="7" class="text-center p-6" style="color: #64748b;">
+                                <div class="spinner"></div>
+                                <div class="mt-2">Cargando clientes...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar cliente -->
+    <div id="clienteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">➕ Agregar Cliente</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="clienteForm" onsubmit="saveCliente(event)">
+                    <input type="hidden" id="clienteId" value="">
+                    
+                    <div class="form-group">
+                        <label for="nombre" class="form-label">Nombre *</label>
+                        <input type="text" id="nombre" name="nombre" class="form-control" required 
+                               placeholder="Ingrese el nombre del cliente">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="apellido" class="form-label">Apellido *</label>
+                        <input type="text" id="apellido" name="apellido" class="form-control" required 
+                               placeholder="Ingrese el apellido del cliente">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="telefono" class="form-label">Teléfono *</label>
+                        <input type="tel" id="telefono" name="telefono" class="form-control" required 
+                               placeholder="Ingrese el número de teléfono">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tipoServicio" class="form-label">Tipo de Servicio *</label>
+                        <select id="tipoServicio" name="tipoServicio" class="form-control" required>
+                            <option value="">Seleccione un tipo de servicio</option>
+                            <option value="Reparación Total">Reparación Total</option>
+                            <option value="Cambio de Suela">Cambio de Suela</option>
+                            <option value="Cambio de Color">Cambio de Color</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tipoZapato" class="form-label">Tipo de Zapato *</label>
+                        <select id="tipoZapato" name="tipoZapato" class="form-control" required>
+                            <option value="">Seleccione un tipo de zapato</option>
+                            <option value="Chancletas">Chancletas</option>
+                            <option value="Tenis">Tenis</option>
+                            <option value="Botas">Botas</option>
+                            <option value="Tacones">Tacones</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button type="submit" form="clienteForm" class="btn btn-primary">
+                    <span id="saveButtonText">Guardar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let clientes = [];
+        let editingId = null;
+
+        // Función para abrir el modal
+        function openModal(id = null) {
+            const modal = document.getElementById('clienteModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const saveButtonText = document.getElementById('saveButtonText');
+            const form = document.getElementById('clienteForm');
+            
+            // Limpiar formulario
+            form.reset();
+            document.getElementById('clienteId').value = '';
+            
+            if (id) {
+                // Modo edición
+                editingId = id;
+                const cliente = clientes.find(c => c.idCliente === id);
+                if (cliente) {
+                    modalTitle.textContent = '✏️ Editar Cliente';
+                    saveButtonText.textContent = 'Actualizar';
+                    document.getElementById('clienteId').value = cliente.idCliente;
+                    document.getElementById('nombre').value = cliente.nombre;
+                    document.getElementById('apellido').value = cliente.apellido;
+                    document.getElementById('telefono').value = cliente.telefono;
+                    document.getElementById('tipoServicio').value = cliente.tipoServicio;
+                    document.getElementById('tipoZapato').value = cliente.tipoZapato;
+                }
+            } else {
+                // Modo agregar
+                editingId = null;
+                modalTitle.textContent = '➕ Agregar Cliente';
+                saveButtonText.textContent = 'Guardar';
+            }
+            
+            modal.classList.add('show');
+        }
+
+        // Función para cerrar el modal
+        function closeModal() {
+            const modal = document.getElementById('clienteModal');
+            modal.classList.remove('show');
+            editingId = null;
+        }
+
+        // Función para guardar cliente
+        async function saveCliente(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const clienteData = {
+                nombre: formData.get('nombre').trim(),
+                apellido: formData.get('apellido').trim(),
+                telefono: formData.get('telefono').trim(),
+                tipoServicio: formData.get('tipoServicio'),
+                tipoZapato: formData.get('tipoZapato')
+            };
+
+            // Validaciones del lado del cliente
+            if (!clienteData.nombre || !clienteData.apellido || !clienteData.telefono || !clienteData.tipoServicio || !clienteData.tipoZapato) {
+                showAlert('Todos los campos son obligatorios', 'error');
+                return;
+            }
+
+            if (clienteData.nombre.length < 2 || clienteData.apellido.length < 2) {
+                showAlert('El nombre y apellido deben tener al menos 2 caracteres', 'error');
+                return;
+            }
+
+            const telefonoRegex = /^[\d\s\-\+\(\)]+$/;
+            if (!telefonoRegex.test(clienteData.telefono)) {
+                showAlert('El teléfono contiene caracteres no válidos', 'error');
+                return;
+            }
+
+            try {
+                const url = editingId ? `/api/clientes/${editingId}` : '/api/clientes';
+                const method = editingId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(clienteData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(editingId ? 'Cliente actualizado exitosamente' : 'Cliente creado exitosamente', 'success');
+                    closeModal();
+                    loadClientes();
+                } else {
+                    showAlert(result.message || 'Error al procesar la solicitud', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para eliminar cliente
+        async function deleteCliente(id) {
+            if (!confirm('¿Estás seguro de que quieres eliminar este cliente?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/clientes/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Cliente eliminado exitosamente', 'success');
+                    loadClientes();
+                } else {
+                    showAlert(result.message || 'Error al eliminar el cliente', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para cargar clientes
+        async function loadClientes() {
+            try {
+                const response = await fetch('/api/clientes');
+                const result = await response.json();
+                
+                if (result.success) {
+                    clientes = result.data;
+                    displayClientes(clientes);
+                } else {
+                    showAlert('Error al cargar los clientes', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para mostrar clientes en la tabla
+        function displayClientes(clientesToShow) {
+            const tbody = document.getElementById('clientesTableBody');
+            const countElement = document.getElementById('clientesCount');
+            
+            countElement.textContent = `${clientesToShow.length} cliente(s) encontrado(s)`;
+            
+            if (clientesToShow.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center p-6" style="color: #64748b;">
+                            No se encontraron clientes
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = clientesToShow.map(cliente => `
+                <tr>
+                    <td>#${cliente.idCliente}</td>
+                    <td>${cliente.nombre}</td>
+                    <td>${cliente.apellido}</td>
+                    <td>${cliente.telefono}</td>
+                    <td>
+                        <span style="padding: 0.25rem 0.5rem; background: #eff6ff; color: #1e40af; border-radius: 4px; font-size: 0.75rem; font-weight: 500;">
+                            ${cliente.tipoServicio}
+                        </span>
+                    </td>
+                    <td>
+                        <span style="padding: 0.25rem 0.5rem; background: #f0fdf4; color: #166534; border-radius: 4px; font-size: 0.75rem; font-weight: 500;">
+                            ${cliente.tipoZapato}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline btn-sm" onclick="openModal(${cliente.idCliente})">
+                                ✏️ Editar
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteCliente(${cliente.idCliente})">
+                                🗑️ Eliminar
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Función para filtrar clientes
+        function filterClientes(event) {
+            event.preventDefault();
+            
+            const searchNombre = document.getElementById('searchNombre').value.toLowerCase();
+            const filterServicio = document.getElementById('filterServicio').value;
+            const filterZapato = document.getElementById('filterZapato').value;
+
+            const filteredClientes = clientes.filter(cliente => {
+                const nombreMatch = !searchNombre || 
+                    cliente.nombre.toLowerCase().includes(searchNombre) || 
+                    cliente.apellido.toLowerCase().includes(searchNombre);
+                const servicioMatch = !filterServicio || cliente.tipoServicio === filterServicio;
+                const zapatoMatch = !filterZapato || cliente.tipoZapato === filterZapato;
+
+                return nombreMatch && servicioMatch && zapatoMatch;
+            });
+
+            displayClientes(filteredClientes);
+        }
+
+        // Función para mostrar alertas
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('clienteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Cargar clientes al iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadClientes();
+        });
+    </script>
+</body>
+</html> 

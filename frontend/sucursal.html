@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Sucursales - Reparadora Fercho</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="material-icons" style="font-size: 1.5rem; margin-right: 8px;">business</span>
+                Reparadora Fercho
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html"><span class="material-icons">dashboard</span> Inicio</a></li>
+                <li><a href="cliente.html"><span class="material-icons">people</span> Clientes</a></li>
+                <li><a href="pedido.html"><span class="material-icons">receipt</span> Pedidos</a></li>
+                <li><a href="material.html"><span class="material-icons">build</span> Materiales</a></li>
+                <li><a href="metodo-pago.html"><span class="material-icons">payment</span> Métodos de Pago</a></li>
+                <li><a href="sucursal.html"><span class="material-icons">store</span> Sucursales</a></li>
+                <li><a href="horario.html"><span class="material-icons">schedule</span> Horarios</a></li>
+                <li><a href="cobro.html"><span class="material-icons">attach_money</span> Cobros</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido principal -->
+    <div class="container">
+        <div class="d-flex justify-between align-center mb-6">
+            <div>
+                <h1>Gestión de Sucursales</h1>
+                <p class="card-subtitle">Administra las sucursales de la zapatería</p>
+            </div>
+            <button class="btn btn-primary btn-lg" onclick="openModal()">
+                <span class="material-icons">add</span>
+                Agregar Sucursal
+            </button>
+        </div>
+
+        <!-- Formulario de búsqueda -->
+        <div class="search-container">
+            <form class="search-form" onsubmit="filterSucursales(event)">
+                <div class="search-row">
+                    <div class="search-group">
+                        <label class="form-label">Buscar sucursal:</label>
+                        <input type="text" class="form-control" id="searchSucursal" placeholder="Dirección de la sucursal">
+                    </div>
+                    <div class="search-group">
+                        <button type="submit" class="btn btn-secondary">
+                            <span class="material-icons">search</span>
+                            Buscar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabla de sucursales -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title"><span class="material-icons">store</span> Lista de Sucursales</h3>
+                    <p class="card-subtitle" id="sucursalesCount">Cargando sucursales...</p>
+                </div>
+                <button class="btn btn-secondary" onclick="loadSucursales()">
+                    <span>🔄</span>
+                    Actualizar
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table" id="sucursalesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Dirección</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sucursalesTableBody">
+                        <tr>
+                            <td colspan="3" class="text-center p-6" style="color: #64748b;">
+                                <div class="spinner"></div>
+                                <div class="mt-2">Cargando sucursales...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar sucursal -->
+    <div id="sucursalModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">➕ Agregar Sucursal</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="sucursalForm" onsubmit="saveSucursal(event)">
+                    <input type="hidden" id="sucursalId" value="">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="direccion">Dirección *</label>
+                        <input type="text" class="form-control" id="direccion" required maxlength="100" 
+                               placeholder="Ej: Av. Principal 123, Ciudad">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button type="submit" form="sucursalForm" class="btn btn-primary">
+                    <span id="saveButtonText">Guardar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        let sucursales = [];
+        let editingId = null;
+
+        // Función para mostrar alertas
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Función para abrir modal
+        function openModal(id = null) {
+            const modal = document.getElementById('sucursalModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const saveButtonText = document.getElementById('saveButtonText');
+            const form = document.getElementById('sucursalForm');
+            
+            if (id) {
+                // Modo edición
+                editingId = id;
+                modalTitle.textContent = '✏️ Editar Sucursal';
+                saveButtonText.textContent = 'Actualizar';
+                
+                const sucursal = sucursales.find(s => s.idSucursal == id);
+                if (sucursal) {
+                    document.getElementById('sucursalId').value = sucursal.idSucursal;
+                    document.getElementById('direccion').value = sucursal.direccion;
+                }
+            } else {
+                // Modo agregar
+                editingId = null;
+                modalTitle.textContent = '➕ Agregar Sucursal';
+                saveButtonText.textContent = 'Guardar';
+                form.reset();
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // Función para cerrar modal
+        function closeModal() {
+            const modal = document.getElementById('sucursalModal');
+            modal.style.display = 'none';
+            editingId = null;
+        }
+
+        // Función para guardar sucursal
+        async function saveSucursal(event) {
+            event.preventDefault();
+            
+            const formData = {
+                direccion: document.getElementById('direccion').value.trim()
+            };
+
+            // Validaciones
+            if (!formData.direccion) {
+                showAlert('Por favor, ingrese la dirección de la sucursal', 'error');
+                return;
+            }
+
+            if (formData.direccion.length > 100) {
+                showAlert('La dirección no puede exceder 100 caracteres', 'error');
+                return;
+            }
+
+            try {
+                const url = editingId ? `/api/sucursales/${editingId}` : '/api/sucursales';
+                const method = editingId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    closeModal();
+                    loadSucursales();
+                } else {
+                    showAlert(result.message || 'Error al guardar la sucursal', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para eliminar sucursal
+        async function deleteSucursal(id) {
+            if (!confirm('¿Está seguro de que desea eliminar esta sucursal?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/sucursales/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Sucursal eliminada exitosamente', 'success');
+                    loadSucursales();
+                } else {
+                    showAlert(result.message || 'Error al eliminar la sucursal', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para cargar sucursales
+        async function loadSucursales() {
+            try {
+                const response = await fetch('/api/sucursales');
+                const sucursalesData = await response.json();
+                sucursales = sucursalesData.data || sucursalesData || [];
+                displaySucursales(sucursales);
+            } catch (error) {
+                console.error('Error cargando sucursales:', error);
+                showAlert('Error al cargar las sucursales', 'error');
+            }
+        }
+
+        // Función para mostrar sucursales
+        function displaySucursales(sucursalesToShow) {
+            const tbody = document.getElementById('sucursalesTableBody');
+            const countElement = document.getElementById('sucursalesCount');
+            
+            countElement.textContent = `${sucursalesToShow.length} sucursal${sucursalesToShow.length !== 1 ? 'es' : ''} encontrada${sucursalesToShow.length !== 1 ? 's' : ''}`;
+            
+            if (sucursalesToShow.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="text-center p-6" style="color: #64748b;">
+                            No hay sucursales registradas
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            sucursalesToShow.forEach(sucursal => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${sucursal.idSucursal}</td>
+                    <td>${sucursal.direccion}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="openModal(${sucursal.idSucursal})">
+                            <span class="material-icons">edit</span>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteSucursal(${sucursal.idSucursal})">
+                            <span class="material-icons">delete</span>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Función para filtrar sucursales
+        function filterSucursales(event) {
+            event.preventDefault();
+            
+            const searchTerm = document.getElementById('searchSucursal').value.toLowerCase();
+
+            const filteredSucursales = sucursales.filter(sucursal => {
+                return sucursal.direccion.toLowerCase().includes(searchTerm);
+            });
+
+            displaySucursales(filteredSucursales);
+        }
+
+        // Cargar datos al iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSucursales();
+        });
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('sucursalModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html> 

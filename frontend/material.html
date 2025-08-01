@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Materiales - Reparadora Fercho</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="material-icons" style="font-size: 1.5rem; margin-right: 8px;">business</span>
+                Reparadora Fercho
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html"><span class="material-icons">dashboard</span> Inicio</a></li>
+                <li><a href="cliente.html"><span class="material-icons">people</span> Clientes</a></li>
+                <li><a href="pedido.html"><span class="material-icons">receipt</span> Pedidos</a></li>
+                <li><a href="material.html"><span class="material-icons">build</span> Materiales</a></li>
+                <li><a href="metodo-pago.html"><span class="material-icons">payment</span> Métodos de Pago</a></li>
+                <li><a href="sucursal.html"><span class="material-icons">store</span> Sucursales</a></li>
+                <li><a href="horario.html"><span class="material-icons">schedule</span> Horarios</a></li>
+                <li><a href="cobro.html"><span class="material-icons">attach_money</span> Cobros</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido principal -->
+    <div class="container">
+        <div class="d-flex justify-between align-center mb-6">
+            <div>
+                <h1>Gestión de Materiales</h1>
+                <p class="card-subtitle">Administra el inventario de materiales</p>
+            </div>
+            <button class="btn btn-primary btn-lg" onclick="openModal()">
+                <span class="material-icons">add</span>
+                Agregar Material
+            </button>
+        </div>
+
+        <!-- Formulario de búsqueda -->
+        <div class="search-container">
+            <form class="search-form" onsubmit="filterMateriales(event)">
+                <div class="search-row">
+                    <div class="search-group">
+                        <label class="form-label">Buscar material:</label>
+                        <input type="text" class="form-control" id="searchMaterial" placeholder="Nombre del material">
+                    </div>
+                    <div class="search-group">
+                        <button type="submit" class="btn btn-secondary">
+                            <span class="material-icons">search</span>
+                            Buscar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabla de materiales -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title"><span class="material-icons">build</span> Lista de Materiales</h3>
+                    <p class="card-subtitle" id="materialesCount">Cargando materiales...</p>
+                </div>
+                <button class="btn btn-secondary" onclick="loadMateriales()">
+                    <span>🔄</span>
+                    Actualizar
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table" id="materialesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre del Material</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="materialesTableBody">
+                        <tr>
+                            <td colspan="3" class="text-center p-6" style="color: #64748b;">
+                                <div class="spinner"></div>
+                                <div class="mt-2">Cargando materiales...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar material -->
+    <div id="materialModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">➕ Agregar Material</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="materialForm" onsubmit="saveMaterial(event)">
+                    <input type="hidden" id="materialId" value="">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="nombreMaterial">Nombre del Material *</label>
+                        <input type="text" class="form-control" id="nombreMaterial" required maxlength="100" 
+                               placeholder="Ej: Cuero, Tela, Suela, etc.">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button type="submit" form="materialForm" class="btn btn-primary">
+                    <span id="saveButtonText">Guardar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        let materiales = [];
+        let editingId = null;
+
+        // Función para mostrar alertas
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Función para abrir modal
+        function openModal(id = null) {
+            const modal = document.getElementById('materialModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const saveButtonText = document.getElementById('saveButtonText');
+            const form = document.getElementById('materialForm');
+            
+            if (id) {
+                // Modo edición
+                editingId = id;
+                modalTitle.textContent = '✏️ Editar Material';
+                saveButtonText.textContent = 'Actualizar';
+                
+                const material = materiales.find(m => m.idMaterial == id);
+                if (material) {
+                    document.getElementById('materialId').value = material.idMaterial;
+                    document.getElementById('nombreMaterial').value = material.nombreMaterial;
+                }
+            } else {
+                // Modo agregar
+                editingId = null;
+                modalTitle.textContent = '➕ Agregar Material';
+                saveButtonText.textContent = 'Guardar';
+                form.reset();
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // Función para cerrar modal
+        function closeModal() {
+            const modal = document.getElementById('materialModal');
+            modal.style.display = 'none';
+            editingId = null;
+        }
+
+        // Función para guardar material
+        async function saveMaterial(event) {
+            event.preventDefault();
+            
+            const formData = {
+                nombreMaterial: document.getElementById('nombreMaterial').value.trim()
+            };
+
+            // Validaciones
+            if (!formData.nombreMaterial) {
+                showAlert('Por favor, ingrese el nombre del material', 'error');
+                return;
+            }
+
+            if (formData.nombreMaterial.length > 100) {
+                showAlert('El nombre del material no puede exceder 100 caracteres', 'error');
+                return;
+            }
+
+            try {
+                const url = editingId ? `/api/materiales/${editingId}` : '/api/materiales';
+                const method = editingId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    closeModal();
+                    loadMateriales();
+                } else {
+                    showAlert(result.message || 'Error al guardar el material', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para eliminar material
+        async function deleteMaterial(id) {
+            if (!confirm('¿Está seguro de que desea eliminar este material?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/materiales/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Material eliminado exitosamente', 'success');
+                    loadMateriales();
+                } else {
+                    showAlert(result.message || 'Error al eliminar el material', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para cargar materiales
+        async function loadMateriales() {
+            try {
+                const response = await fetch('/api/materiales');
+                const materialesData = await response.json();
+                materiales = materialesData.data || materialesData || [];
+                displayMateriales(materiales);
+            } catch (error) {
+                console.error('Error cargando materiales:', error);
+                showAlert('Error al cargar los materiales', 'error');
+            }
+        }
+
+        // Función para mostrar materiales
+        function displayMateriales(materialesToShow) {
+            const tbody = document.getElementById('materialesTableBody');
+            const countElement = document.getElementById('materialesCount');
+            
+            countElement.textContent = `${materialesToShow.length} material${materialesToShow.length !== 1 ? 'es' : ''} encontrado${materialesToShow.length !== 1 ? 's' : ''}`;
+            
+            if (materialesToShow.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="text-center p-6" style="color: #64748b;">
+                            No hay materiales registrados
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            materialesToShow.forEach(material => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${material.idMaterial}</td>
+                    <td>${material.nombreMaterial}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="openModal(${material.idMaterial})">
+                            <span class="material-icons">edit</span>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteMaterial(${material.idMaterial})">
+                            <span class="material-icons">delete</span>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Función para filtrar materiales
+        function filterMateriales(event) {
+            event.preventDefault();
+            
+            const searchTerm = document.getElementById('searchMaterial').value.toLowerCase();
+
+            const filteredMateriales = materiales.filter(material => {
+                return material.nombreMaterial.toLowerCase().includes(searchTerm);
+            });
+
+            displayMateriales(filteredMateriales);
+        }
+
+        // Cargar datos al iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadMateriales();
+        });
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('materialModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html> 

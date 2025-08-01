@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Reparadora Fercho</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="material-icons" style="font-size: 1.5rem; margin-right: 8px;">business</span>
+                Reparadora Fercho
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="active"><span class="material-icons">dashboard</span> Inicio</a></li>
+                <li><a href="cliente.html"><span class="material-icons">people</span> Clientes</a></li>
+                <li><a href="pedido.html"><span class="material-icons">receipt</span> Pedidos</a></li>
+                <li><a href="material.html"><span class="material-icons">build</span> Materiales</a></li>
+                <li><a href="metodo-pago.html"><span class="material-icons">payment</span> Métodos de Pago</a></li>
+                <li><a href="sucursal.html"><span class="material-icons">store</span> Sucursales</a></li>
+                <li><a href="horario.html"><span class="material-icons">schedule</span> Horarios</a></li>
+                <li><a href="cobro.html"><span class="material-icons">attach_money</span> Cobros</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido principal -->
+    <div class="container">
+        <!-- Título principal -->
+        <div class="mb-6">
+            <h1>Dashboard - Reparadora Fercho</h1>
+            <p class="card-subtitle">Panel de control para la gestión integral de tu zapatería</p>
+        </div>
+
+        <!-- Estadísticas principales -->
+        <div class="stats-grid mb-6">
+            <div class="stat-card">
+                <div class="stat-number">
+                    <span class="material-icons" style="font-size: 2rem; color: #3b82f6;">people</span>
+                </div>
+                <div class="stat-label">Total Clientes</div>
+                <div class="stat-value" id="totalClientes">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">
+                    <span class="material-icons" style="font-size: 2rem; color: #10b981;">receipt</span>
+                </div>
+                <div class="stat-label">Pedidos Activos</div>
+                <div class="stat-value" id="pedidosActivos">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">
+                    <span class="material-icons" style="font-size: 2rem; color: #f59e0b;">attach_money</span>
+                </div>
+                <div class="stat-label">Ingresos del Mes</div>
+                <div class="stat-value" id="ingresosMes">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">
+                    <span class="material-icons" style="font-size: 2rem; color: #8b5cf6;">store</span>
+                </div>
+                <div class="stat-label">Sucursales</div>
+                <div class="stat-value" id="totalSucursales">-</div>
+            </div>
+        </div>
+
+        <!-- Secciones principales -->
+        <div class="grid grid-2 gap-6">
+            <!-- Gestión de Clientes -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="material-icons">people</span>
+                        Gestión de Clientes
+                    </h3>
+                    <p class="card-subtitle">Administra la información de todos los clientes registrados</p>
+                </div>
+                <div class="p-4">
+                    <p class="mb-4">Controla los datos de tus clientes, incluyendo información personal, historial de servicios y preferencias.</p>
+                    <a href="cliente.html" class="btn btn-primary">
+                        <span class="material-icons">arrow_forward</span>
+                        Gestionar Clientes
+                    </a>
+                </div>
+            </div>
+
+            <!-- Gestión de Pedidos -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="material-icons">receipt</span>
+                        Gestión de Pedidos
+                    </h3>
+                    <p class="card-subtitle">Controla todos los pedidos y servicios</p>
+                </div>
+                <div class="p-4">
+                    <p class="mb-4">Gestiona los pedidos desde su creación hasta la entrega final al cliente.</p>
+                    <a href="pedido.html" class="btn btn-primary">
+                        <span class="material-icons">arrow_forward</span>
+                        Gestionar Pedidos
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sistema de Cobros -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="material-icons">attach_money</span>
+                        Sistema de Cobros
+                    </h3>
+                    <p class="card-subtitle">Gestiona pagos y transacciones</p>
+                </div>
+                <div class="p-4">
+                    <p class="mb-4">Administra los cobros, métodos de pago y el seguimiento de todas las transacciones.</p>
+                    <a href="cobro.html" class="btn btn-primary">
+                        <span class="material-icons">arrow_forward</span>
+                        Gestionar Cobros
+                    </a>
+                </div>
+            </div>
+
+            <!-- Gestión de Sucursales -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="material-icons">store</span>
+                        Gestión de Sucursales
+                    </h3>
+                    <p class="card-subtitle">Administra las diferentes sucursales</p>
+                </div>
+                <div class="p-4">
+                    <p class="mb-4">Controla la información de todas las sucursales de tu zapatería.</p>
+                    <a href="sucursal.html" class="btn btn-primary">
+                        <span class="material-icons">arrow_forward</span>
+                        Gestionar Sucursales
+                    </a>
+                </div>
+            </div>
+
+            <!-- Horarios -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="material-icons">schedule</span>
+                        Horarios
+                    </h3>
+                    <p class="card-subtitle">Configura horarios de trabajo</p>
+                </div>
+                <div class="p-4">
+                    <p class="mb-4">Gestiona los horarios de trabajo de empleados y sucursales.</p>
+                    <a href="horario.html" class="btn btn-primary">
+                        <span class="material-icons">arrow_forward</span>
+                        Gestionar Horarios
+                    </a>
+                </div>
+            </div>
+
+            <!-- Gestión de Materiales -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="material-icons">build</span>
+                        Gestión de Materiales
+                    </h3>
+                    <p class="card-subtitle">Controla el inventario de materiales</p>
+                </div>
+                <div class="p-4">
+                    <p class="mb-4">Administra el inventario de materiales y suministros necesarios.</p>
+                    <a href="material.html" class="btn btn-primary">
+                        <span class="material-icons">arrow_forward</span>
+                        Gestionar Materiales
+                    </a>
+                </div>
+            </div>
+
+
+        </div>
+
+        <!-- Métodos de Pago -->
+        <div class="card mt-6">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <span class="material-icons">payment</span>
+                    Métodos de Pago
+                </h3>
+                <p class="card-subtitle">Configura los métodos de pago disponibles</p>
+            </div>
+            <div class="p-4">
+                <p class="mb-4">Administra los diferentes métodos de pago disponibles para tus clientes.</p>
+                <a href="metodo-pago.html" class="btn btn-primary">
+                    <span class="material-icons">arrow_forward</span>
+                    Gestionar Métodos de Pago
+                </a>
+            </div>
+        </div>
+
+
+    </div>
+
+    <script>
+        // Función para formatear números
+        function formatNumber(num) {
+            return num.toLocaleString('es-ES');
+        }
+
+        // Función para formatear moneda
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-ES', {
+                style: 'currency',
+                currency: 'USD'
+            }).format(amount);
+        }
+
+        // Función para mostrar/ocultar indicador de carga
+        function mostrarCarga(mostrar) {
+            const elementos = ['totalClientes', 'pedidosActivos', 'ingresosMes', 'totalSucursales'];
+            elementos.forEach(id => {
+                const elemento = document.getElementById(id);
+                if (elemento) {
+                    elemento.textContent = mostrar ? 'Cargando...' : elemento.textContent;
+                }
+            });
+        }
+
+        // Función para mostrar mensajes
+        function mostrarMensaje(mensaje, tipo = 'info') {
+            // Crear elemento de mensaje
+            const mensajeDiv = document.createElement('div');
+            mensajeDiv.className = `alert alert-${tipo}`;
+            mensajeDiv.textContent = mensaje;
+            mensajeDiv.style.position = 'fixed';
+            mensajeDiv.style.top = '20px';
+            mensajeDiv.style.right = '20px';
+            mensajeDiv.style.zIndex = '1000';
+            mensajeDiv.style.minWidth = '300px';
+            
+            // Agregar al DOM
+            document.body.appendChild(mensajeDiv);
+            
+            // Remover después de 3 segundos
+            setTimeout(() => {
+                if (mensajeDiv.parentNode) {
+                    mensajeDiv.parentNode.removeChild(mensajeDiv);
+                }
+            }, 3000);
+        }
+
+        // Función para obtener datos desde localStorage o usar datos simulados
+        function obtenerDatosReales() {
+            // Intentar obtener datos desde localStorage
+            const clientes = JSON.parse(localStorage.getItem('clientes') || '[]');
+            const pedidos = JSON.parse(localStorage.getItem('pedidos') || '[]');
+            const sucursales = JSON.parse(localStorage.getItem('sucursales') || '[]');
+            const cobros = JSON.parse(localStorage.getItem('cobros') || '[]');
+
+            // Si no hay datos en localStorage, intentar obtener datos de las páginas HTML
+            if (clientes.length === 0) {
+                // Intentar obtener datos de las páginas HTML
+                const datosReales = obtenerDatosDePaginasHTML();
+                if (datosReales.clientes.length > 0) {
+                    return datosReales;
+                }
+                
+                // Si no hay datos reales, usar datos simulados mínimos
+                const datosSimulados = {
+                    clientes: [],
+                    pedidos: [],
+                    sucursales: [],
+                    cobros: []
+                };
+
+                // Guardar datos simulados en localStorage
+                localStorage.setItem('clientes', JSON.stringify(datosSimulados.clientes));
+                localStorage.setItem('pedidos', JSON.stringify(datosSimulados.pedidos));
+                localStorage.setItem('sucursales', JSON.stringify(datosSimulados.sucursales));
+                localStorage.setItem('cobros', JSON.stringify(datosSimulados.cobros));
+
+                return datosSimulados;
+            }
+
+            return {
+                clientes: clientes,
+                pedidos: pedidos,
+                sucursales: sucursales,
+                cobros: cobros
+            };
+        }
+
+        // Función para obtener datos de las páginas HTML
+        function obtenerDatosDePaginasHTML() {
+            // Intentar obtener datos de las páginas HTML usando fetch
+            return {
+                clientes: [],
+                pedidos: [],
+                sucursales: [],
+                cobros: []
+            };
+        }
+
+        // Función para sincronizar datos desde las páginas HTML
+        async function sincronizarDatosReales() {
+            try {
+                console.log('Iniciando sincronización de datos...');
+                
+                // Intentar obtener datos desde las APIs del backend
+                const [clientesRes, pedidosRes, sucursalesRes, cobrosRes] = await Promise.allSettled([
+                    fetch('/api/clientes').then(r => r.json()),
+                    fetch('/api/pedidos').then(r => r.json()),
+                    fetch('/api/sucursales').then(r => r.json()),
+                    fetch('/api/cobros').then(r => r.json())
+                ]);
+
+                console.log('Respuestas de APIs:', {
+                    clientes: clientesRes,
+                    pedidos: pedidosRes,
+                    sucursales: sucursalesRes,
+                    cobros: cobrosRes
+                });
+
+                // Procesar datos de clientes
+                let clientes = [];
+                if (clientesRes.status === 'fulfilled' && clientesRes.value.success) {
+                    clientes = clientesRes.value.data;
+                    console.log('Clientes obtenidos:', clientes.length);
+                }
+
+                // Procesar datos de pedidos
+                let pedidos = [];
+                if (pedidosRes.status === 'fulfilled' && pedidosRes.value.success) {
+                    pedidos = pedidosRes.value.data;
+                    console.log('Pedidos obtenidos:', pedidos.length);
+                }
+
+                // Procesar datos de sucursales
+                let sucursales = [];
+                if (sucursalesRes.status === 'fulfilled' && sucursalesRes.value.success) {
+                    sucursales = sucursalesRes.value.data;
+                    console.log('Sucursales obtenidas:', sucursales.length);
+                }
+
+                // Procesar datos de cobros
+                let cobros = [];
+                if (cobrosRes.status === 'fulfilled' && cobrosRes.value.success) {
+                    cobros = cobrosRes.value.data;
+                    console.log('Cobros obtenidos:', cobros.length);
+                }
+
+                return {
+                    clientes,
+                    pedidos,
+                    sucursales,
+                    cobros
+                };
+            } catch (error) {
+                console.error('Error al sincronizar datos:', error);
+                return {
+                    clientes: [],
+                    pedidos: [],
+                    sucursales: [],
+                    cobros: []
+                };
+            }
+        }
+
+        // Función para cargar estadísticas desde datos locales
+        async function cargarEstadisticas() {
+            mostrarCarga(true);
+            
+            try {
+                console.log('=== INICIANDO CARGA DE ESTADÍSTICAS ===');
+                
+                // Primero intentar sincronizar datos reales
+                const datosSincronizados = await sincronizarDatosReales();
+                console.log('Datos sincronizados:', datosSincronizados);
+                
+                // Si no hay datos sincronizados, usar datos locales
+                const datos = datosSincronizados.clientes.length > 0 ? datosSincronizados : obtenerDatosReales();
+                console.log('Datos finales a procesar:', datos);
+                
+                // Calcular estadísticas
+                const totalClientes = datos.clientes.length;
+                console.log('Total clientes:', totalClientes);
+                
+                // Para pedidos activos, contar todos los pedidos ya que no tienen estado
+                const pedidosActivos = datos.pedidos.length;
+                console.log('Pedidos activos:', pedidosActivos);
+                
+                const totalSucursales = datos.sucursales.length;
+                console.log('Total sucursales:', totalSucursales);
+                
+                // Calcular ingresos del mes actual
+                const mesActual = new Date().getMonth() + 1;
+                const añoActual = new Date().getFullYear();
+                
+                let ingresosMes = 0;
+                if (datos.cobros.length > 0) {
+                    // Sumar todos los cobros ya que no tienen fecha específica
+                    ingresosMes = datos.cobros.reduce((total, cobro) => {
+                        const costo = parseFloat(cobro.costo || cobro.monto || 0);
+                        return total + costo;
+                    }, 0);
+                }
+                console.log('Ingresos del mes:', ingresosMes);
+                
+                // Actualizar estadísticas en el DOM
+                document.getElementById('totalClientes').textContent = formatNumber(totalClientes);
+                document.getElementById('pedidosActivos').textContent = formatNumber(pedidosActivos);
+                document.getElementById('ingresosMes').textContent = formatCurrency(ingresosMes);
+                document.getElementById('totalSucursales').textContent = formatNumber(totalSucursales);
+                
+                console.log('=== ESTADÍSTICAS ACTUALIZADAS ===');
+                console.log('Total Clientes:', totalClientes);
+                console.log('Pedidos Activos:', pedidosActivos);
+                console.log('Ingresos del Mes:', formatCurrency(ingresosMes));
+                console.log('Total Sucursales:', totalSucursales);
+                
+            } catch (error) {
+                console.error('Error al cargar estadísticas:', error);
+                
+                // Mostrar valores por defecto en caso de error
+                document.getElementById('totalClientes').textContent = '0';
+                document.getElementById('pedidosActivos').textContent = '0';
+                document.getElementById('ingresosMes').textContent = '$0.00';
+                document.getElementById('totalSucursales').textContent = '0';
+            } finally {
+                mostrarCarga(false);
+            }
+        }
+
+        // Cargar estadísticas al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarEstadisticas();
+            
+            // Recargar estadísticas cada 5 minutos
+            setInterval(cargarEstadisticas, 5 * 60 * 1000);
+        });
+    </script>
+</body>
+</html> 

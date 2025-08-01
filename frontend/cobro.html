@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Cobros - Reparadora Fercho</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="material-icons" style="font-size: 1.5rem; margin-right: 8px;">business</span>
+                Reparadora Fercho
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html"><span class="material-icons">dashboard</span> Inicio</a></li>
+                <li><a href="cliente.html"><span class="material-icons">people</span> Clientes</a></li>
+                <li><a href="pedido.html"><span class="material-icons">receipt</span> Pedidos</a></li>
+                <li><a href="material.html"><span class="material-icons">build</span> Materiales</a></li>
+                <li><a href="metodo-pago.html"><span class="material-icons">payment</span> Métodos de Pago</a></li>
+                <li><a href="sucursal.html"><span class="material-icons">store</span> Sucursales</a></li>
+                <li><a href="horario.html"><span class="material-icons">schedule</span> Horarios</a></li>
+                <li><a href="cobro.html"><span class="material-icons">attach_money</span> Cobros</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido principal -->
+    <div class="container">
+        <div class="d-flex justify-between align-center mb-6">
+            <div>
+                <h1>Gestión de Cobros</h1>
+                <p class="card-subtitle">Administra los cobros y precios de los servicios</p>
+            </div>
+            <button class="btn btn-primary btn-lg" onclick="openModal()">
+                <span class="material-icons">add</span>
+                Agregar Cobro
+            </button>
+        </div>
+
+        <!-- Formulario de búsqueda -->
+        <div class="search-container">
+            <form class="search-form" onsubmit="filterCobros(event)">
+                <div class="search-row">
+                    <div class="search-group">
+                        <label class="form-label">Tipo de zapato:</label>
+                        <select class="form-control" id="filterZapato">
+                            <option value="">Todos los tipos</option>
+                            <option value="Chancletas">Chancletas</option>
+                            <option value="Tenis">Tenis</option>
+                            <option value="Botas">Botas</option>
+                            <option value="Tacones">Tacones</option>
+                        </select>
+                    </div>
+                    <div class="search-group">
+                        <label class="form-label">Tipo de trabajo:</label>
+                        <select class="form-control" id="filterTrabajo">
+                            <option value="">Todos los trabajos</option>
+                            <option value="Reparación Total">Reparación Total</option>
+                            <option value="Cambio de Suela">Cambio de Suela</option>
+                            <option value="Cambio de Color">Cambio de Color</option>
+                        </select>
+                    </div>
+                    <div class="search-group">
+                        <label class="form-label">Costo mínimo:</label>
+                        <input type="number" class="form-control" id="minCosto" placeholder="Costo mínimo">
+                    </div>
+                    <div class="search-group">
+                        <button type="submit" class="btn btn-secondary">
+                            <span class="material-icons">search</span>
+                            Buscar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabla de cobros -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title"><span class="material-icons">attach_money</span> Lista de Cobros</h3>
+                    <p class="card-subtitle" id="cobrosCount">Cargando cobros...</p>
+                </div>
+                <button class="btn btn-secondary" onclick="loadCobros()">
+                    <span>🔄</span>
+                    Actualizar
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table" id="cobrosTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tiempo Estimado</th>
+                            <th>Material Zapato</th>
+                            <th>Tipo Zapato</th>
+                            <th>Tipo Trabajo</th>
+                            <th>Costo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cobrosTableBody">
+                        <tr>
+                            <td colspan="7" class="text-center p-6" style="color: #64748b;">
+                                <div class="spinner"></div>
+                                <div class="mt-2">Cargando cobros...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar cobro -->
+    <div id="cobroModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">➕ Agregar Cobro</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="cobroForm" onsubmit="saveCobro(event)">
+                    <input type="hidden" id="cobroId" value="">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="tiempoEstimado">Tiempo Estimado *</label>
+                        <input type="text" class="form-control" id="tiempoEstimado" required maxlength="50" 
+                               placeholder="Ej: 2-3 días">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="materialZapato">Material del Zapato *</label>
+                        <input type="text" class="form-control" id="materialZapato" required maxlength="50" 
+                               placeholder="Ej: Cuero, Tela, etc.">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="tipoZapato">Tipo de Zapato *</label>
+                        <select class="form-control" id="tipoZapato" required>
+                            <option value="">Seleccione un tipo</option>
+                            <option value="Chancletas">Chancletas</option>
+                            <option value="Tenis">Tenis</option>
+                            <option value="Botas">Botas</option>
+                            <option value="Tacones">Tacones</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="tipoTrabajo">Tipo de Trabajo *</label>
+                        <select class="form-control" id="tipoTrabajo" required>
+                            <option value="">Seleccione un trabajo</option>
+                            <option value="Reparación Total">Reparación Total</option>
+                            <option value="Cambio de Suela">Cambio de Suela</option>
+                            <option value="Cambio de Color">Cambio de Color</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="costo">Costo *</label>
+                        <input type="number" class="form-control" id="costo" required min="0" step="0.01">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button type="submit" form="cobroForm" class="btn btn-primary">
+                    <span id="saveButtonText">Guardar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        let cobros = [];
+        let editingId = null;
+
+        // Función para mostrar alertas
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Función para formatear moneda
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-MX', {
+                style: 'currency',
+                currency: 'MXN'
+            }).format(amount);
+        }
+
+        // Función para abrir modal
+        function openModal(id = null) {
+            const modal = document.getElementById('cobroModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const saveButtonText = document.getElementById('saveButtonText');
+            const form = document.getElementById('cobroForm');
+            
+            if (id) {
+                // Modo edición
+                editingId = id;
+                modalTitle.textContent = '✏️ Editar Cobro';
+                saveButtonText.textContent = 'Actualizar';
+                
+                const cobro = cobros.find(c => c.idCobro == id);
+                if (cobro) {
+                    document.getElementById('cobroId').value = cobro.idCobro;
+                    document.getElementById('tiempoEstimado').value = cobro.tiempoEstimado;
+                    document.getElementById('materialZapato').value = cobro.materialZapato;
+                    document.getElementById('tipoZapato').value = cobro.tipoZapato;
+                    document.getElementById('tipoTrabajo').value = cobro.tipoTrabajo;
+                    document.getElementById('costo').value = cobro.costo;
+                }
+            } else {
+                // Modo agregar
+                editingId = null;
+                modalTitle.textContent = '➕ Agregar Cobro';
+                saveButtonText.textContent = 'Guardar';
+                form.reset();
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // Función para cerrar modal
+        function closeModal() {
+            const modal = document.getElementById('cobroModal');
+            modal.style.display = 'none';
+            editingId = null;
+        }
+
+        // Función para guardar cobro
+        async function saveCobro(event) {
+            event.preventDefault();
+            
+            const formData = {
+                tiempoEstimado: document.getElementById('tiempoEstimado').value.trim(),
+                materialZapato: document.getElementById('materialZapato').value.trim(),
+                tipoZapato: document.getElementById('tipoZapato').value,
+                tipoTrabajo: document.getElementById('tipoTrabajo').value,
+                costo: parseFloat(document.getElementById('costo').value)
+            };
+
+            // Validaciones
+            if (!formData.tiempoEstimado || !formData.materialZapato || !formData.tipoZapato || !formData.tipoTrabajo || formData.costo <= 0) {
+                showAlert('Por favor, complete todos los campos correctamente', 'error');
+                return;
+            }
+
+            try {
+                const url = editingId ? `/api/cobros/${editingId}` : '/api/cobros';
+                const method = editingId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    closeModal();
+                    loadCobros();
+                } else {
+                    showAlert(result.message || 'Error al guardar el cobro', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para eliminar cobro
+        async function deleteCobro(id) {
+            if (!confirm('¿Está seguro de que desea eliminar este cobro?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/cobros/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Cobro eliminado exitosamente', 'success');
+                    loadCobros();
+                } else {
+                    showAlert(result.message || 'Error al eliminar el cobro', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Función para cargar cobros
+        async function loadCobros() {
+            try {
+                const response = await fetch('/api/cobros');
+                const cobrosData = await response.json();
+                cobros = cobrosData.data || cobrosData || [];
+                displayCobros(cobros);
+            } catch (error) {
+                console.error('Error cargando cobros:', error);
+                showAlert('Error al cargar los cobros', 'error');
+            }
+        }
+
+        // Función para mostrar cobros
+        function displayCobros(cobrosToShow) {
+            const tbody = document.getElementById('cobrosTableBody');
+            const countElement = document.getElementById('cobrosCount');
+            
+            countElement.textContent = `${cobrosToShow.length} cobro${cobrosToShow.length !== 1 ? 's' : ''} encontrado${cobrosToShow.length !== 1 ? 's' : ''}`;
+            
+            if (cobrosToShow.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center p-6" style="color: #64748b;">
+                            No hay cobros registrados
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            cobrosToShow.forEach(cobro => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${cobro.idCobro}</td>
+                    <td>${cobro.tiempoEstimado}</td>
+                    <td>${cobro.materialZapato}</td>
+                    <td>
+                        <span class="badge badge-${getBadgeColor(cobro.tipoZapato)}">
+                            ${cobro.tipoZapato}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge badge-${getBadgeColor(cobro.tipoTrabajo)}">
+                            ${cobro.tipoTrabajo}
+                        </span>
+                    </td>
+                    <td>${formatCurrency(cobro.costo)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="openModal(${cobro.idCobro})">
+                            <span class="material-icons">edit</span>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteCobro(${cobro.idCobro})">
+                            <span class="material-icons">delete</span>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Función para obtener color de badge
+        function getBadgeColor(value) {
+            const colors = {
+                'Chancletas': 'info',
+                'Tenis': 'success',
+                'Botas': 'warning',
+                'Tacones': 'danger',
+                'Reparación Total': 'primary',
+                'Cambio de Suela': 'secondary',
+                'Cambio de Color': 'info'
+            };
+            return colors[value] || 'default';
+        }
+
+        // Función para filtrar cobros
+        function filterCobros(event) {
+            event.preventDefault();
+            
+            const tipoZapato = document.getElementById('filterZapato').value;
+            const tipoTrabajo = document.getElementById('filterTrabajo').value;
+            const minCosto = parseFloat(document.getElementById('minCosto').value) || 0;
+
+            const filteredCobros = cobros.filter(cobro => {
+                const matchZapato = !tipoZapato || cobro.tipoZapato === tipoZapato;
+                const matchTrabajo = !tipoTrabajo || cobro.tipoTrabajo === tipoTrabajo;
+                const matchCosto = cobro.costo >= minCosto;
+                
+                return matchZapato && matchTrabajo && matchCosto;
+            });
+
+            displayCobros(filteredCobros);
+        }
+
+        // Cargar datos al iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCobros();
+        });
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('cobroModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html> 

@@ -1,0 +1,37 @@
+{
+  "name": "zapateria-app",
+  "version": "1.0.0",
+  "description": "Sistema de gestión para zapatería",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "build": "echo 'No build step required'",
+    "render-start": "node start.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "mysql2": "^3.6.0",
+    "cors": "^2.8.5",
+    "body-parser": "^1.20.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tu-usuario/zapateria-app.git"
+  },
+  "keywords": [
+    "zapateria",
+    "gestion",
+    "nodejs",
+    "express",
+    "mysql"
+  ],
+  "author": "Tu Nombre",
+  "license": "MIT"
+} 
